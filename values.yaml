@@ -1,0 +1,57 @@
+## ---------- PostgreSQL Database ----------
+database:
+  image: postgres:17
+  replicas: 1
+  username: testuser
+  password: testpassword
+  name: keycloak
+  dataPath: /data/pgdata
+  storage:
+    ## Use emptyDir (ephemeral) or set to a PVC storageClass for persistence
+    emptyDir: true
+    # storageClass: ""
+    # size: 5Gi
+  service:
+    type: ClusterIP
+    port: 5432
+
+## ---------- TLS ----------
+tls:
+  ## Base64-encoded certificate and key (populate with your own values)
+  crt: ""
+  key: ""
+
+## ---------- Keycloak (RHBK) ----------
+keycloak:
+  instances: 1
+
+  hostname: "https://sso-demo.apps-crc.testing"
+  hostnameStrict: true
+
+  http:
+    enabled: true
+    port: 8080
+
+  proxy:
+    headers: xforwarded
+
+  logging:
+    level: info
+    consoleLevel: all
+    consoleColor: "true"
+    httpAccessLog: "true"
+
+  health:
+    enabled: "true"
+
+  metrics:
+    enabled: "true"
+
+  features: "token-exchange:v1,admin-fine-grained-authz:v1"
+
+  db:
+    vendor: postgres
+
+  additionalOptions: []
+  #  - name: some-option
+  #    value: some-value

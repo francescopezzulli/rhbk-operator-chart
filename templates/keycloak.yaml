@@ -1,0 +1,48 @@
+apiVersion: k8s.keycloak.org/v2alpha1
+kind: Keycloak
+metadata:
+  name: {{ include "rhbk.keycloak.name" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "rhbk.labels" . | nindent 4 }}
+spec:
+  instances: {{ .Values.keycloak.instances }}
+  hostname:
+    hostname: {{ .Values.keycloak.hostname | quote }}
+    strict: {{ .Values.keycloak.hostnameStrict }}
+  http:
+    httpEnabled: {{ .Values.keycloak.http.enabled }}
+    httpPort: {{ .Values.keycloak.http.port }}
+    tlsSecret: {{ include "rhbk.tls.secretName" . }}
+  proxy:
+    headers: {{ .Values.keycloak.proxy.headers }}
+  db:
+    vendor: {{ .Values.keycloak.db.vendor }}
+    host: {{ include "rhbk.db.serviceName" . }}
+    usernameSecret:
+      name: {{ include "rhbk.db.secretName" . }}
+      key: username
+    passwordSecret:
+      name: {{ include "rhbk.db.secretName" . }}
+      key: password
+  additionalOptions:
+    - name: log-level
+      value: {{ .Values.keycloak.logging.level | quote }}
+    - name: log-console-level
+      value: {{ .Values.keycloak.logging.consoleLevel | quote }}
+    - name: log-console-color
+      value: {{ .Values.keycloak.logging.consoleColor | quote }}
+    - name: http-access-log-enabled
+      value: {{ .Values.keycloak.logging.httpAccessLog | quote }}
+    - name: health-enabled
+      value: {{ .Values.keycloak.health.enabled | quote }}
+    - name: metrics-enabled
+      value: {{ .Values.keycloak.metrics.enabled | quote }}
+    {{- if .Values.keycloak.features }}
+    - name: features
+      value: {{ .Values.keycloak.features | quote }}
+    {{- end }}
+    {{- range .Values.keycloak.additionalOptions }}
+    - name: {{ .name }}
+      value: {{ .value | quote }}
+    {{- end }}

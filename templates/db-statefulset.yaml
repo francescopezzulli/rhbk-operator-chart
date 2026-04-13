@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ include "rhbk.fullname" . }}-db
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "rhbk.db.labels" . | nindent 4 }}
+spec:
+  serviceName: {{ include "rhbk.db.serviceName" . }}
+  replicas: {{ .Values.database.replicas }}
+  selector:
+    matchLabels:
+      {{- include "rhbk.db.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "rhbk.db.selectorLabels" . | nindent 8 }}
+    spec:
+      containers:
+        - name: postgresql
+          image: {{ .Values.database.image }}
+          ports:
+            - containerPort: 5432
+              protocol: TCP
+          env:
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "rhbk.db.secretName" . }}
+                  key: username
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "rhbk.db.secretName" . }}
+                  key: password
+            - name: PGDATA
+              value: {{ .Values.database.dataPath }}
+            - name: POSTGRES_DB
+              value: {{ .Values.database.name }}
+          volumeMounts:
+            - mountPath: /data
+              name: db-data
+      {{- if .Values.database.storage.emptyDir }}
+      volumes:
+        - name: db-data
+          emptyDir: {}
+      {{- end }}
+  {{- if not .Values.database.storage.emptyDir }}
+  volumeClaimTemplates:
+    - metadata:
+        name: db-data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        {{- if .Values.database.storage.storageClass }}
+        storageClassName: {{ .Values.database.storage.storageClass }}
+        {{- end }}
+        resources:
+          requests:
+            storage: {{ .Values.database.storage.size | default "5Gi" }}
+  {{- end }}

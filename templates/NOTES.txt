@@ -1,0 +1,11 @@
+RHBK {{ .Chart.AppVersion }} has been deployed.
+
+Keycloak CR : {{ include "rhbk.keycloak.name" . }}
+Namespace   : {{ .Release.Namespace }}
+Instances   : {{ .Values.keycloak.instances }}
+Hostname    : {{ .Values.keycloak.hostname }}
+
+PostgreSQL service: {{ include "rhbk.db.serviceName" . }}:{{ .Values.database.service.port }}
+
+Make sure the RHBK Operator (keycloak-operator) is installed in the cluster
+before the Keycloak CR can be reconciled.

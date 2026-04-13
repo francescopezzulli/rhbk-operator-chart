@@ -1,0 +1,11 @@
+apiVersion: v2
+name: rhbk
+description: Red Hat Build of Keycloak (RHBK) 26.4 on OpenShift
+type: application
+version: 0.1.0
+appVersion: "26.4"
+keywords:
+  - keycloak
+  - rhbk
+  - sso
+  - openshift
