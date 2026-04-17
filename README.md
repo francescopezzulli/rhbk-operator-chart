@@ -1,6 +1,6 @@
-# RHBK 26.4 Helm Chart
+# rhbk-operator-chart
 
-Deploy Red Hat Build of Keycloak (RHBK) 26.4 on OpenShift using the Keycloak Operator.
+Deploy Red Hat Build of Keycloak (RHBK) on OpenShift using the Keycloak Operator.
 
 ## Prerequisites
 
